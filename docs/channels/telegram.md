@@ -574,9 +574,9 @@ final reply as a normal message.
 
 Requirements (Telegram Bot API 9.3+):
 
-- **Private chats with topics enabled** (forum topic mode for the bot).
-- Incoming messages must include `message_thread_id` (private topic thread).
+- **Private chats only** (DMs with the bot).
 - Streaming is ignored for groups/supergroups/channels.
+- Topics and `message_thread_id` are optional (works with or without forum topic mode).
 
 Config:
 

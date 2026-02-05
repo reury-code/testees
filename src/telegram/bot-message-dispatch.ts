@@ -93,9 +93,7 @@ export const dispatchTelegramMessage = async ({
   const draftMaxChars = Math.min(textLimit, 4096);
   const canStreamDraft =
     streamMode !== "off" &&
-    isPrivateChat &&
-    typeof draftThreadId === "number" &&
-    (await resolveBotTopicsEnabled(primaryCtx));
+    isPrivateChat;
   const draftStream = canStreamDraft
     ? createTelegramDraftStream({
         api: bot.api,

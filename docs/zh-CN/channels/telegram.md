@@ -577,9 +577,9 @@ OpenClaw 使用 Bot API `sendMessageDraft`（不是真实消息），然后将�
 
 要求（Telegram Bot API 9.3+）：
 
-- **启用话题的私聊**（机器人的论坛话题模式）。
-- 入站消息必须包含 `message_thread_id`（私有话题线程）。
+- **仅限私聊**（与机器人的私聊）。
 - 群组/超级群组/频道的流式传输被忽略。
+- 话题和 `message_thread_id` 是可选的（无论是否启用论坛话题模式都可以工作）。
 
 配置：
 

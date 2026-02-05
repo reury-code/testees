@@ -109,7 +109,7 @@ Config location reminder: the `blockStreaming*` defaults live under
 
 Telegram is the only channel with draft streaming:
 
-- Uses Bot API `sendMessageDraft` in **private chats with topics**.
+- Uses Bot API `sendMessageDraft` in **private chats** (DMs).
 - `channels.telegram.streamMode: "partial" | "block" | "off"`.
   - `partial`: draft updates with the latest stream text.
   - `block`: draft updates in chunked blocks (same chunker rules).
@@ -118,11 +118,12 @@ Telegram is the only channel with draft streaming:
 - Draft streaming is separate from block streaming; block replies are off by default and only enabled by `*.blockStreaming: true` on non-Telegram channels.
 - Final reply is still a normal message.
 - `/reasoning stream` writes reasoning into the draft bubble (Telegram only).
+- Works with or without forum topic mode enabled.
 
 When draft streaming is active, OpenClaw disables block streaming for that reply to avoid double-streaming.
 
 ```
-Telegram (private + topics)
+Telegram (private chats)
   └─ sendMessageDraft (draft bubble)
        ├─ streamMode=partial → update latest text
        └─ streamMode=block   → chunker updates draft

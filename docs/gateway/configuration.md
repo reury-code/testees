@@ -1102,7 +1102,7 @@ Set `channels.telegram.configWrites: false` to block Telegram-initiated config w
 Draft streaming notes:
 
 - Uses Telegram `sendMessageDraft` (draft bubble, not a real message).
-- Requires **private chat topics** (message_thread_id in DMs; bot has topics enabled).
+- Requires **private chats** (DMs); topics and message_thread_id are optional.
 - `/reasoning stream` streams reasoning into the draft, then sends the final answer.
   Retry policy defaults and behavior are documented in [Retry policy](/concepts/retry).
 

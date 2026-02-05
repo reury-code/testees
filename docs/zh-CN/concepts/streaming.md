@@ -107,7 +107,7 @@ OpenClaw 有两个独立的"流式传输"层：
 
 Telegram 是唯一支持草稿流式传输的渠道：
 
-- 在**带主题的私聊**中使用 Bot API `sendMessageDraft`。
+- 在**私聊**（DM）中使用 Bot API `sendMessageDraft`。
 - `channels.telegram.streamMode: "partial" | "block" | "off"`。
   - `partial`：用最新的流式文本更新草稿。
   - `block`：以分块方式更新草稿（相同的分块器规则）。
@@ -116,11 +116,12 @@ Telegram 是唯一支持草稿流式传输的渠道：
 - 草稿流式传输与分块流式传输分开；块回复默认关闭，仅在非 Telegram 渠道上通过 `*.blockStreaming: true` 启用。
 - 最终回复仍然是普通消息。
 - `/reasoning stream` 将推理写入草稿气泡（仅限 Telegram）。
+- 无论是否启用论坛话题模式都可以工作。
 
 当草稿流式传输活跃时，OpenClaw 会为该回复禁用分块流式传输以避免双重流式传输。
 
 ```
-Telegram（私聊 + 主题）
+Telegram（私聊）
   └─ sendMessageDraft（草稿气泡）
        ├─ streamMode=partial → 更新最新文本
        └─ streamMode=block   → 分块器更新草稿

@@ -95,7 +95,6 @@ describe("dispatchTelegramMessage draft streaming", () => {
       resolveBotTopicsEnabled,
     });
 
-    expect(resolveBotTopicsEnabled).toHaveBeenCalledWith(context.primaryCtx);
     expect(createTelegramDraftStream).toHaveBeenCalledWith(
       expect.objectContaining({
         chatId: 123,
@@ -108,5 +107,77 @@ describe("dispatchTelegramMessage draft streaming", () => {
         thread: { id: 777, scope: "dm" },
       }),
     );
+  });
+
+  it("streams drafts in private chats without thread id", async () => {
+    const draftStream = {
+      update: vi.fn(),
+      flush: vi.fn().mockResolvedValue(undefined),
+      stop: vi.fn(),
+    };
+    createTelegramDraftStream.mockReturnValue(draftStream);
+    dispatchReplyWithBufferedBlockDispatcher.mockImplementation(
+      async ({ dispatcherOptions, replyOptions }) => {
+        await replyOptions?.onPartialReply?.({ text: "World" });
+        await dispatcherOptions.deliver({ text: "World" }, { kind: "final" });
+        return { queuedFinal: true };
+      },
+    );
+    deliverReplies.mockResolvedValue({ delivered: true });
+
+    const resolveBotTopicsEnabled = vi.fn().mockResolvedValue(false);
+    const context = {
+      ctxPayload: {},
+      primaryCtx: { message: { chat: { id: 456, type: "private" } } },
+      msg: {
+        chat: { id: 456, type: "private" },
+        message_id: 789,
+      },
+      chatId: 456,
+      isGroup: false,
+      resolvedThreadId: undefined,
+      replyThreadId: undefined,
+      threadSpec: { scope: "dm" },
+      historyKey: undefined,
+      historyLimit: 0,
+      groupHistories: new Map(),
+      route: { agentId: "default", accountId: "default" },
+      skillFilter: undefined,
+      sendTyping: vi.fn(),
+      sendRecordVoice: vi.fn(),
+      ackReactionPromise: null,
+      reactionApi: null,
+      removeAckAfterReply: false,
+    };
+
+    const bot = { api: { sendMessageDraft: vi.fn() } } as unknown as Bot;
+    const runtime = {
+      log: vi.fn(),
+      error: vi.fn(),
+      exit: () => {
+        throw new Error("exit");
+      },
+    };
+
+    await dispatchTelegramMessage({
+      context,
+      bot,
+      cfg: {},
+      runtime,
+      replyToMode: "first",
+      streamMode: "partial",
+      textLimit: 4096,
+      telegramCfg: {},
+      opts: { token: "token" },
+      resolveBotTopicsEnabled,
+    });
+
+    expect(createTelegramDraftStream).toHaveBeenCalledWith(
+      expect.objectContaining({
+        chatId: 456,
+        thread: { scope: "dm" },
+      }),
+    );
+    expect(draftStream.update).toHaveBeenCalledWith("World");
   });
 });
