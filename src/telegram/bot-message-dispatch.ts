@@ -1,5 +1,9 @@
 import type { Bot } from "grammy";
-import type { OpenClawConfig, ReplyToMode, TelegramAccountConfig } from "../config/types.js";
+import type {
+  OpenClawConfig,
+  ReplyToMode,
+  TelegramAccountConfig,
+} from "../config/types.js";
 import type { RuntimeEnv } from "../runtime.js";
 import type { TelegramMessageContext } from "./bot-message-context.js";
 import type { TelegramBotOptions } from "./bot.js";
@@ -28,11 +32,18 @@ import { cacheSticker, describeStickerImage } from "./sticker-cache.js";
 
 const EMPTY_RESPONSE_FALLBACK = "No response generated. Please try again.";
 
-async function resolveStickerVisionSupport(cfg: OpenClawConfig, agentId: string) {
+async function resolveStickerVisionSupport(
+  cfg: OpenClawConfig,
+  agentId: string,
+) {
   try {
     const catalog = await loadModelCatalog({ config: cfg });
     const defaultModel = resolveDefaultModelForAgent({ cfg, agentId });
-    const entry = findModelInCatalog(catalog, defaultModel.provider, defaultModel.model);
+    const entry = findModelInCatalog(
+      catalog,
+      defaultModel.provider,
+      defaultModel.model,
+    );
     if (!entry) {
       return false;
     }
@@ -42,7 +53,9 @@ async function resolveStickerVisionSupport(cfg: OpenClawConfig, agentId: string)
   }
 }
 
-type ResolveBotTopicsEnabled = (ctx: TelegramContext) => boolean | Promise<boolean>;
+type ResolveBotTopicsEnabled = (
+  ctx: TelegramContext,
+) => boolean | Promise<boolean>;
 
 type DispatchTelegramMessageParams = {
   context: TelegramMessageContext;
@@ -91,9 +104,7 @@ export const dispatchTelegramMessage = async ({
   const isPrivateChat = msg.chat.type === "private";
   const draftThreadId = threadSpec.id;
   const draftMaxChars = Math.min(textLimit, 4096);
-  const canStreamDraft =
-    streamMode !== "off" &&
-    isPrivateChat;
+  const canStreamDraft = streamMode !== "off" && isPrivateChat;
   const draftStream = canStreamDraft
     ? createTelegramDraftStream({
         api: bot.api,
@@ -109,7 +120,9 @@ export const dispatchTelegramMessage = async ({
     draftStream && streamMode === "block"
       ? resolveTelegramDraftStreamingChunking(cfg, route.accountId)
       : undefined;
-  const draftChunker = draftChunking ? new EmbeddedBlockChunker(draftChunking) : undefined;
+  const draftChunker = draftChunking
+    ? new EmbeddedBlockChunker(draftChunking)
+    : undefined;
   let lastPartialText = "";
   let draftText = "";
   const updateDraftFromPartial = (text?: string) => {
@@ -171,7 +184,9 @@ export const dispatchTelegramMessage = async ({
 
   const disableBlockStreaming =
     Boolean(draftStream) ||
-    (typeof telegramCfg.blockStreaming === "boolean" ? !telegramCfg.blockStreaming : undefined);
+    (typeof telegramCfg.blockStreaming === "boolean"
+      ? !telegramCfg.blockStreaming
+      : undefined);
 
   const { onModelSelected, ...prefixOptions } = createReplyPrefixOptions({
     cfg,
@@ -191,7 +206,10 @@ export const dispatchTelegramMessage = async ({
   const sticker = ctxPayload.Sticker;
   if (sticker?.fileId && sticker.fileUniqueId && ctxPayload.MediaPath) {
     const agentDir = resolveAgentDir(cfg, route.agentId);
-    const stickerSupportsVision = await resolveStickerVisionSupport(cfg, route.agentId);
+    const stickerSupportsVision = await resolveStickerVisionSupport(
+      cfg,
+      route.agentId,
+    );
     let description = sticker.cachedDescription ?? null;
     if (!description) {
       description = await describeStickerImage({
@@ -203,7 +221,10 @@ export const dispatchTelegramMessage = async ({
     }
     if (description) {
       // Format the description with sticker context
-      const stickerContext = [sticker.emoji, sticker.setName ? `from "${sticker.setName}"` : null]
+      const stickerContext = [
+        sticker.emoji,
+        sticker.setName ? `from "${sticker.setName}"` : null,
+      ]
         .filter(Boolean)
         .join(" ");
       const formattedDesc = `[Sticker${stickerContext ? ` ${stickerContext}` : ""}] ${description}`;
@@ -233,7 +254,9 @@ export const dispatchTelegramMessage = async ({
           cachedAt: new Date().toISOString(),
           receivedFrom: ctxPayload.From,
         });
-        logVerbose(`telegram: cached sticker description for ${sticker.fileUniqueId}`);
+        logVerbose(
+          `telegram: cached sticker description for ${sticker.fileUniqueId}`,
+        );
       } else {
         logVerbose(`telegram: skipped sticker cache (missing fileId)`);
       }
@@ -284,7 +307,9 @@ export const dispatchTelegramMessage = async ({
         }
       },
       onError: (err, info) => {
-        runtime.error?.(danger(`telegram ${info.kind} reply failed: ${String(err)}`));
+        runtime.error?.(
+          danger(`telegram ${info.kind} reply failed: ${String(err)}`),
+        );
       },
       onReplyStart: createTypingCallbacks({
         start: sendTyping,
@@ -301,7 +326,9 @@ export const dispatchTelegramMessage = async ({
     replyOptions: {
       skillFilter,
       disableBlockStreaming,
-      onPartialReply: draftStream ? (payload) => updateDraftFromPartial(payload.text) : undefined,
+      onPartialReply: draftStream
+        ? (payload) => updateDraftFromPartial(payload.text)
+        : undefined,
       onModelSelected,
     },
   });
@@ -328,7 +355,11 @@ export const dispatchTelegramMessage = async ({
   const hasFinalResponse = queuedFinal || sentFallback;
   if (!hasFinalResponse) {
     if (isGroup && historyKey) {
-      clearHistoryEntriesIfEnabled({ historyMap: groupHistories, historyKey, limit: historyLimit });
+      clearHistoryEntriesIfEnabled({
+        historyMap: groupHistories,
+        historyKey,
+        limit: historyLimit,
+      });
     }
     return;
   }
@@ -336,7 +367,8 @@ export const dispatchTelegramMessage = async ({
     removeAfterReply: removeAckAfterReply,
     ackReactionPromise,
     ackReactionValue: ackReactionPromise ? "ack" : null,
-    remove: () => reactionApi?.(chatId, msg.message_id ?? 0, []) ?? Promise.resolve(),
+    remove: () =>
+      reactionApi?.(chatId, msg.message_id ?? 0, []) ?? Promise.resolve(),
     onError: (err) => {
       if (!msg.message_id) {
         return;
@@ -350,6 +382,10 @@ export const dispatchTelegramMessage = async ({
     },
   });
   if (isGroup && historyKey) {
-    clearHistoryEntriesIfEnabled({ historyMap: groupHistories, historyKey, limit: historyLimit });
+    clearHistoryEntriesIfEnabled({
+      historyMap: groupHistories,
+      historyKey,
+      limit: historyLimit,
+    });
   }
 };
